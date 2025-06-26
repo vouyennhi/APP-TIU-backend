@@ -7,6 +7,7 @@ import java.util.List;
 
 import com.google.gson.Gson;
 
+import crm.common.Constant;
 import crm.model.Cico;
 import crm.model.Teacher;
 import crm.payload.ResponseData;
@@ -18,7 +19,7 @@ import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 
-@WebServlet(name = "CICO", urlPatterns = "/cico")
+@WebServlet(name = "CICO", urlPatterns = Constant.URL_CICO)
 public class CicoServlet extends HttpServlet {
 	
 	private CicoService cicoService = new CicoService();
@@ -27,20 +28,20 @@ public class CicoServlet extends HttpServlet {
 	protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
 		int room_id = parseIntOrDefault(req.getParameter("room_id"), 0);
 		int subject_id = parseIntOrDefault(req.getParameter("subject_id"), 0);
+		int student_id = parseIntOrDefault(req.getParameter("student_id"), 0);
 		List<Cico> list = new ArrayList<>();
-		list = cicoService.getAllCico(room_id, subject_id);
+		list = cicoService.getAllCico(room_id, subject_id, student_id);
 		
 		ResponseData data = new ResponseData();
 		data.setSuccess((list != null && list.size() > 0) ? true : false);
-		data.setDescription("");
+		data.setDescription("Lấy danh sách CI_CO thành công!");
 		data.setData(list);
 
 		Gson gson = new Gson();
-		String json = gson.toJson(list);
+		String json = gson.toJson(data);
 		resp.setContentType("application/json");
 		resp.setCharacterEncoding("UTF-8");
 		PrintWriter printWriter = resp.getWriter();
-//		System.out.println(json);
 		printWriter.print(json);
 		printWriter.flush();
 	}
@@ -53,9 +54,17 @@ public class CicoServlet extends HttpServlet {
 		int status = Integer.parseInt(req.getParameter("status"));
 		boolean isCheck = cicoService.checkInCheckOut(student_id, room_id, subject_id, status);
 		
-		System.out.println(isCheck);
+		ResponseData data = new ResponseData();
+		data.setSuccess(isCheck);
+		data.setDescription("Điểm danh thành công!");
+		data.setData("");
+
+		Gson gson = new Gson();
+		String json = gson.toJson(data);
+		resp.setContentType("application/json");
+		resp.setCharacterEncoding("UTF-8");
 		PrintWriter printWriter = resp.getWriter();
-		printWriter.print(isCheck);
+		printWriter.print(json);
 		printWriter.flush();
 	}
 	

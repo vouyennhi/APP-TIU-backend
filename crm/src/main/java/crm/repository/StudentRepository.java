@@ -1,12 +1,15 @@
 package crm.repository;
 
+import java.sql.Array;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
+import java.sql.Timestamp;
 import java.util.ArrayList;
 import java.util.List;
 
 import crm.config.PostgresConnection;
+import crm.model.Cico;
 import crm.model.Student;
 
 public class StudentRepository {
@@ -39,4 +42,113 @@ public class StudentRepository {
 		
 		return list;
 	}
+	
+	public int addStudent(Student student) {
+	    try {
+	        Connection connection = PostgresConnection.getConnection();
+	        String sql = "INSERT INTO students (mssv, name, gender, major, password) VALUES (?, ?, ?, ?, ?)";
+	        PreparedStatement stmt = connection.prepareStatement(sql);
+	        stmt.setString(1, student.getMssv());
+	        stmt.setString(2, student.getName());
+	        stmt.setString(3, student.getGender());
+	        stmt.setString(4, student.getMajor());
+	        stmt.setString(5, student.getPassword());
+
+	        int rowsInserted = stmt.executeUpdate();
+	        connection.close();
+	        return rowsInserted;
+	    } catch (Exception e) {
+	        e.printStackTrace();
+	    }
+	    return 0;
+	}
+
+	public int updateStudent(Student student) {
+	    try {
+	        Connection connection = PostgresConnection.getConnection();
+	        String sql = "UPDATE students SET name = ?, gender = ?, major = ?, password = ? WHERE mssv = ?";
+	        PreparedStatement stmt = connection.prepareStatement(sql);
+	        stmt.setString(1, student.getName());
+	        stmt.setString(2, student.getGender());
+	        stmt.setString(3, student.getMajor());
+	        stmt.setString(4, student.getPassword());
+	        stmt.setString(5, student.getMssv());
+
+	        int rowsUpdated = stmt.executeUpdate();
+	        connection.close();
+	        return rowsUpdated;
+	    } catch (Exception e) {
+	        e.printStackTrace();
+	    }
+	    return 0;
+	}
+
+	public boolean deleteStudentByMssv(String mssv) {
+	    try {
+	        Connection connection = PostgresConnection.getConnection();
+	        String sql = "DELETE FROM students WHERE mssv = ?";
+	        PreparedStatement stmt = connection.prepareStatement(sql);
+	        stmt.setString(1, mssv);
+
+	        int rowsDeleted = stmt.executeUpdate();
+	        connection.close();
+	        return rowsDeleted > 0;
+	    } catch (Exception e) {
+	        e.printStackTrace();
+	    }
+	    return false;
+	}
+
+	public List<Student> getAllStudents() {
+	    List<Student> list = new ArrayList<>();
+	    try {
+	        Connection connection = PostgresConnection.getConnection();
+	        String sql = "SELECT * FROM students";
+	        PreparedStatement stmt = connection.prepareStatement(sql);
+	        ResultSet resultSet = stmt.executeQuery();
+
+	        while (resultSet.next()) {
+	            Student student = new Student();
+	            student.setId(resultSet.getInt("id"));
+	            student.setMssv(resultSet.getString("mssv"));
+	            student.setName(resultSet.getString("name"));
+	            student.setGender(resultSet.getString("gender"));
+	            student.setMajor(resultSet.getString("major"));
+	            list.add(student);
+	        }
+
+	        connection.close();
+	    } catch (Exception e) {
+	        e.printStackTrace();
+	    }
+	    return list;
+	}
+
+	public Student getStudentById(String mssv) {
+		Student student = new Student();
+		try {
+			Connection connection = PostgresConnection.getConnection();
+			String query = "select * from students where mssv = ?"; 
+			PreparedStatement preparedStatement = connection.prepareStatement(query);
+			preparedStatement.setString(1, mssv);
+			
+			ResultSet resultSet = preparedStatement.executeQuery();
+			while (resultSet.next()) {
+				student.setId(resultSet.getInt("id"));
+				student.setMssv(resultSet.getString("mssv"));
+				student.setName(resultSet.getString("name"));
+				student.setGender(resultSet.getString("gender"));
+				student.setMajor(resultSet.getString("major"));
+				
+			}
+			connection.close();
+		} catch (Exception e) {
+			// TODO Auto-generated catch block
+			e.printStackTrace();
+		} finally {
+		}
+		
+		return student;
+	}
+
 }

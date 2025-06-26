@@ -4,8 +4,12 @@ import java.sql.Array;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
+import java.sql.SQLException;
 import java.sql.Statement;
 import java.sql.Timestamp;
+import java.time.Instant;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -234,6 +238,89 @@ public class CicoRepository {
 			String query = "select * from ci_co where subject_id = ?"; 
 			PreparedStatement preparedStatement = connection.prepareStatement(query);
 			preparedStatement.setInt(1, subject_id);
+			
+			ResultSet resultSet = preparedStatement.executeQuery();
+			while (resultSet.next()) {
+				Cico cico = new Cico();
+				cico.setId(resultSet.getInt("id"));
+				cico.setStudent_id(resultSet.getInt("student_id"));
+				cico.setRoom_id(resultSet.getInt("room_id"));
+				cico.setSubject_id(resultSet.getInt("subject_id"));
+				cico.setStatus(resultSet.getInt("status"));
+				Array sqlCheckinArray = resultSet.getArray("checkin_time");
+			    if (sqlCheckinArray != null) {
+			        Timestamp[] checkinTimestamps = (Timestamp[]) sqlCheckinArray.getArray();
+			        ArrayList<Timestamp> checkinList = new ArrayList<>();
+			        for (Timestamp ts : checkinTimestamps) {
+			            checkinList.add(ts);
+			        }
+			        cico.setCheckin_time(checkinList);
+			    } else {
+			        cico.setCheckin_time(new ArrayList<>());
+			    }
+
+			    Array sqlCheckoutArray = resultSet.getArray("checkout_time");
+			    if (sqlCheckoutArray != null) {
+			        Timestamp[] checkoutTimestamps = (Timestamp[]) sqlCheckoutArray.getArray();
+			        ArrayList<Timestamp> checkoutList = new ArrayList<>();
+			        for (Timestamp ts : checkoutTimestamps) {
+			            checkoutList.add(ts);
+			        }
+			        cico.setCheckout_time(checkoutList);
+			    } else {
+			        cico.setCheckout_time(new ArrayList<>());
+			    }
+
+				list.add(cico);
+			}
+			connection.close();
+		} catch (Exception e) {
+			// TODO Auto-generated catch block
+			e.printStackTrace();
+		} finally {
+		}
+		
+		return list;
+	}
+	
+	public int getStudentCountInRoom(int roomId) throws Exception {
+        int studentCount = 0;
+//        Timestamp now = Timestamp.from(Instant.now());
+        String fixedTimeStr = "2025-05-22 08:00:00";
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
+        LocalDateTime fixedLocalDateTime = LocalDateTime.parse(fixedTimeStr, formatter);
+        Timestamp now = Timestamp.valueOf(fixedLocalDateTime);
+
+
+        try (Connection connection = PostgresConnection.getConnection()) {
+        	String sql = "SELECT COUNT(*) FROM ci_co WHERE room_id = ? AND ( " +
+                    "(? >= ANY(checkin_time) AND ? <= ALL(checkout_time)) OR " +
+                    "(? >= ANY(checkin_time) AND checkout_time IS NULL) " +
+                    ")";
+        	PreparedStatement stmt = connection.prepareStatement(sql);
+            stmt.setInt(1, roomId);
+            stmt.setTimestamp(2, now);
+            stmt.setTimestamp(3, now);
+            stmt.setTimestamp(4, now);
+
+            ResultSet rs = stmt.executeQuery();
+            if (rs.next()) {
+                studentCount = rs.getInt(1);
+            }
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+
+        return studentCount;
+    }
+
+	public List<Cico> getCicoByStudentId(int student_id) {
+		List<Cico> list = new ArrayList<>();
+		try {
+			Connection connection = PostgresConnection.getConnection();
+			String query = "select * from ci_co where student_id = ?"; 
+			PreparedStatement preparedStatement = connection.prepareStatement(query);
+			preparedStatement.setInt(1, student_id);
 			
 			ResultSet resultSet = preparedStatement.executeQuery();
 			while (resultSet.next()) {

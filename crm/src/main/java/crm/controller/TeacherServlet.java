@@ -83,7 +83,7 @@ public class TeacherServlet extends HttpServlet {
 		
 		ResponseData data = new ResponseData();
 		data.setSuccess(isSuccess);
-		data.setDescription("");
+		data.setDescription(isSuccess ? "Chỉnh sửa giảng viên thành công!" : "Chỉnh sửa giảng viên thất bại!");
 		data.setData("");
 
 		Gson gson = new Gson();
@@ -114,12 +114,11 @@ public class TeacherServlet extends HttpServlet {
 		
 		ResponseData data = new ResponseData();
 		data.setSuccess(isSuccess);
-		data.setDescription("");
+		data.setDescription(isSuccess ? "Thêm giảng viên thành công!" : "Thêm giảng viên thất bại!");
 		data.setData("");
 
 		Gson gson = new Gson();
 		String json = gson.toJson(data);
-		System.out.println(gson.toJson(teacher));
 		
 		resp.setContentType("application/json");
 		resp.setCharacterEncoding("UTF-8");
@@ -129,21 +128,29 @@ public class TeacherServlet extends HttpServlet {
 	}
 
 	private void deleteTeacher(HttpServletRequest req, HttpServletResponse resp) throws IOException {
-		int id = Integer.parseInt(req.getParameter("id"));
-		
-		boolean isSuccess = teacherService.deleteById(id);
-		
+		String id = req.getParameter("id");
 		ResponseData data = new ResponseData();
-		data.setSuccess(isSuccess);
-		data.setDescription("");
-		data.setData("");
-
 		Gson gson = new Gson();
-		String json = gson.toJson(data);
+		PrintWriter printWriter = resp.getWriter();
 		
+		if (id == null || id.isEmpty()) {
+        	data.setSuccess(false);
+    		data.setDescription("Không tồn tại mssv!");
+    		data.setData("");
+    		String json = gson.toJson(data);
+    		printWriter.print(json);
+    		printWriter.flush();
+            return;
+        }
+		
+		boolean isSuccess = teacherService.deleteById(Integer.parseInt(id));
+		
+		data.setSuccess(isSuccess);
+		data.setDescription(isSuccess ? "Xoá giảng viên thành công!" : "Xoá giảng viên thất bại!");
+		data.setData("");
+		String json = gson.toJson(data);
 		resp.setContentType("application/json");
 		resp.setCharacterEncoding("UTF-8");
-		PrintWriter printWriter = resp.getWriter();
 		printWriter.print(json);
 		printWriter.flush();
 	}

@@ -17,14 +17,16 @@ public class CicoService {
 		return (cicoRepository.getCicoByStudentIdAndRoomIdCurrent(student_id, room_id, subject_id).size() > 0 ? cicoRepository.updateCico(student_id, room_id, subject_id, status) : cicoRepository.addCico(student_id, room_id, subject_id)) > 0 ;
 	}
 
-	public List<Cico> getAllCico(int room_id, int subject_id) {
+	public List<Cico> getAllCico(int room_id, int subject_id, int student_id) {
 		List<Cico> cico = null;
 		
 		if (room_id != 0)
 			cico = cicoRepository.getCicoByRoomId(room_id);
 		else if (subject_id != 0) 
 			cico = cicoRepository.getCicoBySubjectId(subject_id);
-		else 
+		else if (student_id != 0)
+			cico = cicoRepository.getCicoByStudentId(student_id);
+		else
 			cico = cicoRepository.getCico();
 		return cico;
 	}

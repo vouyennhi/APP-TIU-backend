@@ -1,2 +1,25 @@
 <?xml version="1.0" encoding="UTF-8" standalone="no"?>
-<qualifiedTypeNameHistroy/>
+<qualifiedTypeNameHistroy>
+    <fullyQualifiedTypeName name="java.util.ArrayList"/>
+    <fullyQualifiedTypeName name="java.util.Arrays"/>
+    <fullyQualifiedTypeName name="java.sql.Timestamp"/>
+    <fullyQualifiedTypeName name="crm.model.Room"/>
+    <fullyQualifiedTypeName name="java.time.format.DateTimeFormatter"/>
+    <fullyQualifiedTypeName name="java.time.LocalDateTime"/>
+    <fullyQualifiedTypeName name="jakarta.servlet.http.Cookie"/>
+    <fullyQualifiedTypeName name="java.time.ZonedDateTime"/>
+    <fullyQualifiedTypeName name="java.time.ZoneOffset"/>
+    <fullyQualifiedTypeName name="org.forgerock.json.jose.builders.JwtBuilder"/>
+    <fullyQualifiedTypeName name="org.forgerock.json.jose.builders.SignedJwtBuilderImpl"/>
+    <fullyQualifiedTypeName name="com.google.gson.JsonObject"/>
+    <fullyQualifiedTypeName name="org.forgerock.json.jose.jws.JwsHeader"/>
+    <fullyQualifiedTypeName name="java.sql.Date"/>
+    <fullyQualifiedTypeName name="java.lang.Integer"/>
+    <fullyQualifiedTypeName name="crm.model.Student"/>
+    <fullyQualifiedTypeName name="com.auth0.jwt.algorithms.Algorithm"/>
+    <fullyQualifiedTypeName name="com.auth0.jwt.interfaces.DecodedJWT"/>
+    <fullyQualifiedTypeName name="com.auth0.jwt.JWT"/>
+    <fullyQualifiedTypeName name="com.auth0.jwt.exceptions.JWTDecodeException"/>
+    <fullyQualifiedTypeName name="crm.common.Constant"/>
+    <fullyQualifiedTypeName name="crm.repository.CicoRepository"/>
+</qualifiedTypeNameHistroy>

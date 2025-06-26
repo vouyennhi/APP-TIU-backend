@@ -51,7 +51,7 @@ CREATE TABLE subjects (
 
 CREATE TABLE ci_co (
     id SERIAL PRIMARY KEY,
-    student_id INT REFERENCES students(id),             
+    student_id INT REFERENCES students(id),           
     room_id INT REFERENCES rooms(id),  
     subject_id INT REFERENCES subjects(id),
     checkin_time TIMESTAMP[],                            
